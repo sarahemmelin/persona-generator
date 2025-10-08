@@ -1,5 +1,5 @@
 # Persona & User Story Generator
-
+NB! This is a WIP and is thrown together in a few hours using Kiro.
 A web-based tool for generating user personas and user stories from survey data. Upload Excel files containing survey responses and automatically generate detailed personas with statistics and user stories.
 
 ## Features
