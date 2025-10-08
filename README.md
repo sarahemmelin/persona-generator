@@ -1,6 +1,6 @@
 # Persona & User Story Generator
-
-A web-based tool for generating user personas and user stories from survey data. Upload Excel files, PDFs, or CSV files containing survey responses and automatically generate detailed personas with statistics and user stories.
+NB! This is a WIP and is thrown together in a few hours using Kiro.
+A web-based tool for generating user personas and user stories from survey data. Upload Excel files containing survey responses and automatically generate detailed personas with statistics and user stories.
 
 ## Features
 
@@ -13,6 +13,9 @@ A web-based tool for generating user personas and user stories from survey data.
 **Export Options**: Export personas and stories in various formats
 
 ## Getting Started
+
+### Live server via gitHub
+1. [Try it out: DEMO](https://sarahemmelin.github.io/persona-generator/)
 
 ### Option 1: Local Development
 1. Clone this repository
@@ -36,7 +39,7 @@ A web-based tool for generating user personas and user stories from survey data.
    - View generated personas in the "Personas" tab
 
 3. **View Statistics**
-   - Click the 📊 Stats button on any persona card
+   - Click the Stats button on any persona card
    - See detailed breakdown of survey responses
    - View confidence levels and distribution charts
 
