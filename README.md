@@ -1,6 +1,6 @@
 # Persona & User Story Generator
 
-A web-based tool for generating user personas and user stories from survey data. Upload Excel files, PDFs, or CSV files containing survey responses and automatically generate detailed personas with statistics and user stories.
+A web-based tool for generating user personas and user stories from survey data. Upload Excel files containing survey responses and automatically generate detailed personas with statistics and user stories.
 
 ## Features
 
