@@ -23,9 +23,6 @@ A web-based tool for generating user personas and user stories from survey data.
    ```
 3. Open `http://localhost:8000` in your browser
 
-### Option 2: Live Demo
-Visit the live demo: [https://sarahemmelin.github.io/persona-generator](https://sarahemmelin.github.io/persona-generator)
-
 ## Usage
 
 1. **Upload Survey Data**
