@@ -4,13 +4,13 @@ A web-based tool for generating user personas and user stories from survey data.
 
 ## Features
 
-- 📊 **Survey Data Processing**: Upload Excel (.xlsx/.xls), PDF, or CSV files
-- 👥 **Persona Generation**: Automatically cluster survey responses into personas
-- 📈 **Detailed Statistics**: View comprehensive stats for each persona with confidence levels
-- ✏️ **Inline Editing**: Edit all persona fields directly in the interface
-- 📝 **User Stories**: Generate user stories grouped by persona
-- 🎯 **Similarity Controls**: Adjust clustering threshold or target specific number of personas
-- 💾 **Export Options**: Export personas and stories in various formats
+**Survey Data Processing**: Upload Excel (.xlsx/.xls), PDF, or CSV files
+**Persona Generation**: Automatically cluster survey responses into personas
+**Detailed Statistics**: View comprehensive stats for each persona with confidence levels
+**Inline Editing**: Edit all persona fields directly in the interface
+**User Stories**: Generate user stories grouped by persona
+**Similarity Controls**: Adjust clustering threshold or target specific number of personas
+**Export Options**: Export personas and stories in various formats
 
 ## Getting Started
 
@@ -18,9 +18,6 @@ A web-based tool for generating user personas and user stories from survey data.
 1. Clone this repository
 2. Start a local server:
    ```bash
-   # Using Python
-   python -m http.server 8000
-   
    # Using Node.js
    npx serve . -p 8000
    ```
