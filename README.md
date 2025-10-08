@@ -15,7 +15,7 @@ A web-based tool for generating user personas and user stories from survey data.
 ## Getting Started
 
 ### Live server via gitHub
-1. [label](https://sarahemmelin.github.io/persona-generator/)
+1. [Try it out: DEMO](https://sarahemmelin.github.io/persona-generator/)
 
 ### Option 1: Local Development
 1. Clone this repository
