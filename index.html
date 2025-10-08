@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Persona & User Story Generator</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/components.css">
+    <link rel="stylesheet" href="styles/controls.css">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1>Persona & User Story Generator</h1>
+            <p>Generate personas and user stories based on student planning survey data</p>
+        </header>
+
+        <nav class="tabs">
+            <button class="tab-button active" onclick="showTab('upload')">Upload PDF or xlsx</button>
+            <button class="tab-button" onclick="showTab('survey')">Manual Input</button>
+            <button class="tab-button" onclick="showTab('personas')">Personas</button>
+            <button class="tab-button" onclick="showTab('stories')">User Stories</button>
+            <button class="tab-button" onclick="showTab('export')">Export</button>
+        </nav>
+
+        <!-- PDF Upload Tab -->
+        <div id="upload" class="tab-content active">
+            <h2>Upload Survey Results PDF</h2>
+            <div class="upload-section">
+                <div class="upload-area" id="upload-area">
+                    <div class="upload-icon">📄</div>
+                    <h3>Drop your file here or click to browse</h3>
+                    <p>Upload survey results in PDF, Excel (.xlsx/.xls), or CSV format for automatic persona generation
+                    </p>
+                    <input type="file" id="pdf-input" accept=".pdf,.xlsx,.xls,.csv" style="display: none;">
+                    <button onclick="document.getElementById('pdf-input').click()" class="btn-primary">Choose File (PDF,
+                        Excel, CSV)</button>
+
+                </div>
+
+                <div id="pdf-processing" class="processing-section" style="display: none;">
+                    <h3>Processing PDF...</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress-fill"></div>
+                    </div>
+                    <p id="processing-status">Extracting text from PDF...</p>
+                </div>
+
+                <div id="pdf-results" class="results-section" style="display: none;">
+                    <h3>Extracted Survey Data</h3>
+                    <div class="extraction-summary">
+                        <p><strong>Responses found:</strong> <span id="extracted-count">0</span></p>
+                        <p><strong>Confidence:</strong> <span id="extraction-confidence">0%</span></p>
+                        <p><strong>Data Type:</strong> <span id="data-type">Unknown</span></p>
+                    </div>
+                    <div class="data-type-info" id="data-type-info" style="display: none;">
+                        <div class="info-box">
+                            <h5>📊 Aggregated Data Detected</h5>
+                            <p>This PDF contains summary statistics rather than individual responses. The system has
+                                generated synthetic individual responses based on the percentages and counts found in
+                                your data.</p>
+                            <p><strong>Note:</strong> Generated responses will have realistic variations but are based
+                                on the statistical distribution from your original data.</p>
+                        </div>
+                    </div>
+                    <div class="extracted-data" id="extracted-data"></div>
+                    <div class="action-buttons">
+                        <button onclick="generatePersonasFromPDF()" class="btn-primary">Generate Personas</button>
+                        <button onclick="resetUpload()" class="btn-secondary">Upload Different File</button>
+                    </div>
+
+                    <div class="manual-input-section" id="manual-input-section" style="display: none;">
+                        <h4>Manual Survey Data Input</h4>
+                        <p>If PDF parsing failed, you can manually enter your survey data here:</p>
+
+                        <div class="manual-question">
+                            <label>Question 1: Hvilket kjønn er du?</label>
+                            <div class="manual-answers">
+                                <div class="answer-input">
+                                    <label>Mann:</label>
+                                    <input type="number" id="mann-count" min="0" value="0" placeholder="Count">
+                                </div>
+                                <div class="answer-input">
+                                    <label>Kvinne:</label>
+                                    <input type="number" id="kvinne-count" min="0" value="2" placeholder="Count">
+                                </div>
+                                <div class="answer-input">
+                                    <label>Annet:</label>
+                                    <input type="number" id="annet-count" min="0" value="0" placeholder="Count">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="manual-question">
+                            <label>Question 2: Hva beskriver din nåværende studentsituasjon?</label>
+                            <div class="manual-answers">
+                                <div class="answer-input">
+                                    <label>Heltid:</label>
+                                    <input type="number" id="heltid-count" min="0" value="2" placeholder="Count">
+                                </div>
+                                <div class="answer-input">
+                                    <label>Deltid:</label>
+                                    <input type="number" id="deltid-count" min="0" value="0" placeholder="Count">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="manual-question">
+                            <label>Question 3: Har du andre forpliktelser ved siden av studiene dine?</label>
+                            <div class="manual-answers">
+                                <div class="answer-input">
+                                    <label>Fulltid:</label>
+                                    <input type="number" id="fulltid-count" min="0" value="0" placeholder="Count">
+                                </div>
+                                <div class="answer-input">
+                                    <label>Deltid:</label>
+                                    <input type="number" id="deltid-work-count" min="0" value="1" placeholder="Count">
+                                </div>
+                                <div class="answer-input">
+                                    <label>Noen ganger:</label>
+                                    <input type="number" id="noen-ganger-count" min="0" value="0" placeholder="Count">
+                                </div>
+                                <div class="answer-input">
+                                    <label>Nei:</label>
+                                    <input type="number" id="nei-count" min="0" value="0" placeholder="Count">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button onclick="generatePersonasFromManualInput()" class="btn-primary">Generate Personas from
+                            Manual Input</button>
+                    </div>
+
+                    <div class="survey-analysis" id="survey-analysis" style="display: none;">
+                        <div class="analysis-header">
+                            <h4>Survey Analysis</h4>
+                            <button onclick="toggleSurveyAnalysisEdit()" class="btn-secondary" id="edit-analysis-btn">✏️
+                                Edit</button>
+                        </div>
+                        <div class="analysis-results">
+                            <div class="analysis-field">
+                                <strong>Survey Type:</strong>
+                                <span class="editable-analysis" id="survey-type"
+                                    onclick="editAnalysisField('survey-type')">Unknown</span>
+                            </div>
+                            <div class="analysis-field">
+                                <strong>Platform:</strong>
+                                <span class="editable-analysis" id="survey-platform"
+                                    onclick="editAnalysisField('survey-platform')">Unknown</span>
+                            </div>
+                            <div class="analysis-field">
+                                <strong>Question Types:</strong>
+                                <span class="editable-analysis" id="question-types"
+                                    onclick="editAnalysisField('question-types')">Unknown</span>
+                            </div>
+                            <div class="analysis-field">
+                                <strong>Response Format:</strong>
+                                <span class="editable-analysis" id="response-format"
+                                    onclick="editAnalysisField('response-format')">Unknown</span>
+                            </div>
+                        </div>
+                        <div class="platform-presets" id="platform-presets" style="display: none;">
+                            <h5>Quick Platform Selection:</h5>
+                            <div class="preset-buttons">
+                                <button onclick="setAnalysisPreset('google-forms')" class="preset-btn">Google
+                                    Forms</button>
+                                <button onclick="setAnalysisPreset('microsoft-forms')" class="preset-btn">Microsoft
+                                    Forms</button>
+                                <button onclick="setAnalysisPreset('surveymonkey')"
+                                    class="preset-btn">SurveyMonkey</button>
+                                <button onclick="setAnalysisPreset('typeform')" class="preset-btn">Typeform</button>
+                                <button onclick="setAnalysisPreset('qualtrics')" class="preset-btn">Qualtrics</button>
+                                <button onclick="setAnalysisPreset('custom')" class="preset-btn">Custom Survey</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sample-formats">
+                <h3>Supported PDF Formats</h3>
+                <div class="format-examples">
+                    <div class="format-card">
+                        <h4>Survey Export Formats</h4>
+                        <ul>
+                            <li>Google Forms responses (Excel/CSV export)</li>
+                            <li>Microsoft Forms results (Excel export)</li>
+                            <li>SurveyMonkey exports (Excel/CSV)</li>
+                            <li>Typeform results (Excel/CSV)</li>
+                            <li>Custom survey PDFs</li>
+                            <li>Excel spreadsheets (.xlsx/.xls)</li>
+                            <li>CSV files</li>
+                            <li>Image-based surveys (with OCR)</li>
+                        </ul>
+                    </div>
+                    <div class="format-card">
+                        <h4>Data Requirements</h4>
+                        <ul>
+                            <li>Text-based PDF or scanned images</li>
+                            <li>Clear question-answer structure</li>
+                            <li>Planning-related survey questions</li>
+                            <li>Multiple response entries</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Survey Input Tab -->
+        <div id="survey" class="tab-content">
+            <h2>Survey Data Input</h2>
+            <div class="survey-form">
+                <div class="form-group">
+                    <label for="respondent-name">Respondent Name (optional):</label>
+                    <input type="text" id="respondent-name" placeholder="e.g., Respondent 1">
+                </div>
+
+                <div class="form-group">
+                    <label for="respondent-image">Profile Image (optional):</label>
+                    <div class="image-upload-container">
+                        <div class="image-preview" id="image-preview">
+                            <div class="image-placeholder">
+                                <span>📷</span>
+                                <p>Click to add image</p>
+                            </div>
+                        </div>
+                        <input type="file" id="respondent-image" accept="image/*" style="display: none;">
+                        <button type="button" onclick="document.getElementById('respondent-image').click()"
+                            class="btn-secondary image-upload-btn">Choose Image</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="gender">Gender:</label>
+                    <select id="gender">
+                        <option value="">Select...</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="student-status">Student Status:</label>
+                    <select id="student-status">
+                        <option value="">Select...</option>
+                        <option value="full-time">Full-time student</option>
+                        <option value="part-time">Part-time student</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="other-commitments">Other Commitments:</label>
+                    <select id="other-commitments">
+                        <option value="">Select...</option>
+                        <option value="full-time">Full-time</option>
+                        <option value="part-time">Part-time</option>
+                        <option value="some-time">Some-time</option>
+                        <option value="no">No</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="commitment-details">Commitment Details:</label>
+                    <textarea id="commitment-details" placeholder="e.g., work, family, activities etc."></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="education-years">Years of Higher Education:</label>
+                    <select id="education-years">
+                        <option value="">Select...</option>
+                        <option value="0-3">0-3 years</option>
+                        <option value="4-5">4-5 years</option>
+                        <option value="6+">6+ years</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="planning-attitude">Planning Attitude (1=don't like, 4=love it):</label>
+                    <input type="range" id="planning-attitude" min="1" max="4" value="2">
+                    <span id="planning-attitude-value">2</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="planning-difficulty">Planning Difficulty (1=not at all, 4=totally):</label>
+                    <input type="range" id="planning-difficulty" min="1" max="4" value="2">
+                    <span id="planning-difficulty-value">2</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="follow-through">Follow-through Difficulty (1=not at all, 4=totally):</label>
+                    <input type="range" id="follow-through" min="1" max="4" value="2">
+                    <span id="follow-through-value">2</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="week-control">Feel in Control of Week (1=not at all, 4=totally):</label>
+                    <input type="range" id="week-control" min="1" max="4" value="2">
+                    <span id="week-control-value">2</span>
+                </div>
+
+                <div class="form-group">
+                    <label>Planning Tools Used (check all that apply):</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="google-calendar"> Google Calendar</label>
+                        <label><input type="checkbox" value="microsoft-todo"> Microsoft To Do</label>
+                        <label><input type="checkbox" value="notes"> Notes (phone/paper)</label>
+                        <label><input type="checkbox" value="trello"> Trello</label>
+                        <label><input type="checkbox" value="obsidian"> Obsidian</label>
+                        <label><input type="checkbox" value="none"> No planning tools</label>
+                        <label><input type="checkbox" value="other"> Other</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Main Planning Stressors (check all that apply):</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="deadlines"> School deadlines</label>
+                        <label><input type="checkbox" value="social"> Social plans</label>
+                        <label><input type="checkbox" value="housework"> Housework/chores</label>
+                        <label><input type="checkbox" value="travel"> Travel/transport</label>
+                        <label><input type="checkbox" value="forgetting"> Forgetting small important things</label>
+                        <label><input type="checkbox" value="other"> Other</label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="forget-frequency">How Often Do You Forget Important Things:</label>
+                    <select id="forget-frequency">
+                        <option value="">Select...</option>
+                        <option value="almost-never">Almost never</option>
+                        <option value="sometimes">Sometimes (1-2 times a month)</option>
+                        <option value="often">Often (weekly)</option>
+                        <option value="very-often">Very often (several times a week)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Desired App Features (check all that apply):</label>
+                    <div class="checkbox-group">
+                        <label><input type="checkbox" value="unified-calendar"> Connect multiple calendars</label>
+                        <label><input type="checkbox" value="auto-suggestions"> Automatic daily plan suggestions</label>
+                        <label><input type="checkbox" value="goal-overview"> Short and long-term goal overview</label>
+                        <label><input type="checkbox" value="behavior-suggestions"> Suggestions based on past
+                            behavior</label>
+                        <label><input type="checkbox" value="prioritization"> Task prioritization</label>
+                        <label><input type="checkbox" value="focus-mode"> Focus mode with emergency contacts</label>
+                        <label><input type="checkbox" value="time-estimation"> Time estimation features</label>
+                    </div>
+                </div>
+
+                <button onclick="addSurveyResponse()" class="btn-primary">Add Survey Response</button>
+            </div>
+
+            <div class="survey-responses">
+                <h3>Survey Responses (<span id="response-count">0</span>)</h3>
+                <div id="responses-list"></div>
+                <button onclick="generatePersonasFromPDF()" class="btn-secondary" id="generate-btn" disabled>Generate
+                    Personas
+                    & Stories</button>
+            </div>
+        </div>
+
+        <!-- Personas Tab -->
+        <div id="personas" class="tab-content">
+            <div class="personas-header">
+                <h2>Generated Personas</h2>
+                <div class="persona-controls">
+                    <div class="control-tabs">
+                        <button class="control-tab active" onclick="switchControlMode('threshold')">Similarity
+                            Threshold</button>
+                        <button class="control-tab" onclick="switchControlMode('target')">Target Personas</button>
+                        <button class="control-tab" onclick="switchControlMode('priority')">Question Priority</button>
+                    </div>
+
+                    <div class="similarity-control" id="threshold-control">
+                        <label for="similarity-threshold">Similarity Threshold:</label>
+                        <input type="range" id="similarity-threshold" min="0.1" max="0.9" step="0.1" value="0.4">
+                        <span id="similarity-value">40%</span>
+                        <button onclick="regeneratePersonas()" class="btn-secondary">Update Personas</button>
+                        <button onclick="refreshPersonaDisplay()" class="btn-secondary">Refresh Display</button>
+                    </div>
+
+                    <div class="target-control" id="target-control" style="display: none;">
+                        <label for="target-personas">Target Number of Personas:</label>
+                        <input type="number" id="target-personas" min="1" max="10" value="2">
+                        <button onclick="generateTargetPersonas()" class="btn-secondary">Generate Personas</button>
+                    </div>
+
+                    <div class="priority-control" id="priority-control" style="display: none;">
+                        <h4>Question Prioritization</h4>
+                        <p>Select which questions should have higher weight in clustering:</p>
+
+                        <div class="priority-section">
+                            <h5>Primary Priority (Always highest weight):</h5>
+                            <div class="priority-item fixed">
+                                <input type="checkbox" id="priority-commitments" checked disabled>
+                                <label for="priority-commitments">Hvilke forpliktelser har du ved siden av
+                                    studiene?</label>
+                                <span class="weight-indicator">Weight: 5.0</span>
+                            </div>
+                        </div>
+
+                        <div class="priority-section">
+                            <h5>Secondary Priority (Choose one):</h5>
+                            <div class="priority-item">
+                                <input type="radio" name="secondary-priority" id="priority-planning-attitude"
+                                    value="planlegge" checked>
+                                <label for="priority-planning-attitude">Hva synes du generelt om å planlegge?</label>
+                                <span class="weight-indicator">Weight: 3.0</span>
+                            </div>
+                            <div class="priority-item">
+                                <input type="radio" name="secondary-priority" id="priority-week-control"
+                                    value="kontroll">
+                                <label for="priority-week-control">Føler du at du har kontroll over uken din?</label>
+                                <span class="weight-indicator">Weight: 3.0</span>
+                            </div>
+                            <div class="priority-item">
+                                <input type="radio" name="secondary-priority" id="priority-planning-difficulty"
+                                    value="vanskelig">
+                                <label for="priority-planning-difficulty">Synes du planlegging er vanskelig?</label>
+                                <span class="weight-indicator">Weight: 3.0</span>
+                            </div>
+                            <div class="priority-item">
+                                <input type="radio" name="secondary-priority" id="priority-follow-through"
+                                    value="følge">
+                                <label for="priority-follow-through">Synes du det er vanskelig å følge opp planen
+                                    din?</label>
+                                <span class="weight-indicator">Weight: 3.0</span>
+                            </div>
+                        </div>
+
+                        <div class="priority-section">
+                            <h5>Additional High Priority Questions:</h5>
+                            <div class="priority-item">
+                                <input type="checkbox" id="priority-tools" value="verktøy">
+                                <label for="priority-tools">Hvilke verktøy eller apper bruker du mest til
+                                    planlegging?</label>
+                                <span class="weight-indicator">Weight: 2.5</span>
+                            </div>
+                            <div class="priority-item">
+                                <input type="checkbox" id="priority-stress" value="stress">
+                                <label for="priority-stress">Hva skaper mest stress i hverdagen når det kommer til
+                                    planlegging?</label>
+                                <span class="weight-indicator">Weight: 2.5</span>
+                            </div>
+                            <div class="priority-item">
+                                <input type="checkbox" id="priority-features" value="funksjoner">
+                                <label for="priority-features">Hvilke funksjoner ville vært mest nyttige for deg i en
+                                    planleggingsapp?</label>
+                                <span class="weight-indicator">Weight: 2.5</span>
+                            </div>
+                        </div>
+
+                        <button onclick="applyPrioritySettings()" class="btn-primary">Apply Priority &
+                            Regenerate</button>
+                    </div>
+
+                    <div class="threshold-guide">
+                        <small id="threshold-guide">
+                            <strong>Lower (10-30%):</strong> More personas, subtle differences |
+                            <strong>Medium (40-60%):</strong> Balanced grouping |
+                            <strong>Higher (70-90%):</strong> Fewer personas, only major differences
+                        </small>
+                        <small id="target-guide" style="display: none;">
+                            <strong>Target Mode:</strong> Automatically adjusts similarity threshold to create exactly
+                            the number of personas you specify.
+                            Works best with 1-5 personas for most survey sizes.
+                        </small>
+                        <small id="priority-guide" style="display: none;">
+                            <strong>Priority Mode:</strong> Customize which survey questions have the most influence on
+                            persona clustering.
+                            Commitments always have the highest priority, but you can choose which other questions
+                            matter most for grouping.
+                        </small>
+                    </div>
+                </div>
+            </div>
+            <div id="personas-container">
+                <p class="placeholder">Add survey responses and generate personas to see results here.</p>
+            </div>
+        </div>
+
+        <!-- Edit Persona Modal -->
+        <div id="edit-persona-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>Edit Persona</h3>
+                    <span class="close" onclick="closeEditModal()">&times;</span>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label for="edit-persona-image">Persona Image:</label>
+                        <div class="image-upload-container">
+                            <img id="edit-persona-image-preview" src="" alt="Persona Image" style="display: none;">
+                            <input type="file" id="edit-persona-image" accept="image/*"
+                                onchange="previewImage(this, 'edit-persona-image-preview')">
+                            <div class="image-upload-placeholder" id="edit-image-placeholder">
+                                <span>Click to upload image or drag & drop</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-name">Name:</label>
+                        <input type="text" id="edit-persona-name">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-age">Age Range:</label>
+                        <input type="text" id="edit-persona-age">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-background">Background:</label>
+                        <textarea id="edit-persona-background"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-quote">Quote:</label>
+                        <textarea id="edit-persona-quote"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-goals">Goals (one per line):</label>
+                        <textarea id="edit-persona-goals" rows="4"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-frustrations">Frustrations (one per line):</label>
+                        <textarea id="edit-persona-frustrations" rows="4"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-behavior">Planning Behavior:</label>
+                        <textarea id="edit-persona-behavior"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-tech-comfort">Tech Comfort:</label>
+                        <input type="text" id="edit-persona-tech-comfort">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="edit-persona-needs">Key Needs (one per line):</label>
+                        <textarea id="edit-persona-needs" rows="4"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button onclick="savePersonaEdits()" class="btn-primary">Save Changes</button>
+                    <button onclick="closeEditModal()" class="btn-secondary">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- User Stories Tab -->
+        <div id="stories" class="tab-content">
+            <h2>User Stories</h2>
+            <div id="stories-container">
+                <p class="placeholder">Generate personas first to see user stories here.</p>
+            </div>
+        </div>
+
+        <!-- Export Tab -->
+        <div id="export" class="tab-content">
+            <h2>Export Results</h2>
+            <div class="export-options">
+                <button onclick="exportJSON()" class="btn-primary">Export as JSON</button>
+                <button onclick="exportMarkdown()" class="btn-primary">Export as Markdown</button>
+                <button onclick="printReport()" class="btn-secondary">Print Report</button>
+            </div>
+            <div id="export-preview"></div>
+        </div>
+    </div>
+
+    <script type="module" src="modules/core/app.mjs"></script>
+</body>
+
+</html>
