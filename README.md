@@ -14,6 +14,9 @@ A web-based tool for generating user personas and user stories from survey data.
 
 ## Getting Started
 
+### Live server via gitHub
+1. [label](https://sarahemmelin.github.io/persona-generator/)
+
 ### Option 1: Local Development
 1. Clone this repository
 2. Start a local server:
@@ -36,7 +39,7 @@ A web-based tool for generating user personas and user stories from survey data.
    - View generated personas in the "Personas" tab
 
 3. **View Statistics**
-   - Click the 📊 Stats button on any persona card
+   - Click the Stats button on any persona card
    - See detailed breakdown of survey responses
    - View confidence levels and distribution charts
 
